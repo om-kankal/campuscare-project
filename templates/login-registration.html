@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusCare • Login / Register</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&display=swap');
+        .heading-font { font-family: 'Space Grotesk', sans-serif; }
+        .glass { background: rgba(255,255,255,0.85); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+        .dark .glass { background: rgba(15,23,42,0.85); }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,212,255,0.1)_0%,transparent_70%)]"></div>
+
+    <div class="max-w-md w-full mx-4 relative z-10">
+        <div class="glass rounded-3xl p-10 shadow-2xl border border-white/10">
+            <div class="flex justify-center mb-8">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-cyan-400 to-violet-500 rounded-3xl flex items-center justify-center text-3xl">🏛️</div>
+                    <h1 class="heading-font text-4xl tracking-[-2px]">CampusCare</h1>
+                </div>
+            </div>
+
+            <!-- Tab Switch -->
+            <div class="flex bg-zinc-900 rounded-3xl p-1 mb-8">
+                <button onclick="switchTab(0)" id="tab-login"
+                        class="flex-1 py-3 rounded-3xl font-medium tab-active">Login</button>
+                <button onclick="switchTab(1)" id="tab-register"
+                        class="flex-1 py-3 rounded-3xl font-medium">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-form">
+                <form onsubmit="handleLogin(event)">
+                    <input type="email" id="login-email" placeholder="Email" required
+                           class="w-full mb-4 bg-white/10 border border-white/20 rounded-3xl px-6 py-5 text-white placeholder:text-white/50 focus:outline-none">
+                    <input type="password" id="login-password" placeholder="Password" required
+                           class="w-full mb-6 bg-white/10 border border-white/20 rounded-3xl px-6 py-5 text-white placeholder:text-white/50 focus:outline-none">
+                    <button type="submit"
+                            class="w-full bg-gradient-to-r from-cyan-400 to-violet-500 py-5 rounded-3xl font-semibold text-lg">Login to CampusCare</button>
+                </form>
+                <p class="text-center text-sm text-white/60 mt-6">Don't have an account? <span onclick="switchTab(1)" class="text-cyan-400 cursor-pointer">Register here</span></p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form" class="hidden">
+                <form onsubmit="handleRegister(event)">
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="text" id="reg-name" placeholder="Full Name" required class="bg-white/10 border border-white/20 rounded-3xl px-6 py-5 text-white placeholder:text-white/50 focus:outline-none">
+                        <input type="email" id="reg-email" placeholder="Email" required class="bg-white/10 border border-white/20 rounded-3xl px-6 py-5 text-white placeholder:text-white/50 focus:outline-none">
+                    </div>
+                    <input type="password" id="reg-password" placeholder="Password" required class="w-full mt-4 mb-4 bg-white/10 border border-white/20 rounded-3xl px-6 py-5 text-white placeholder:text-white/50 focus:outline-none">
+                    <div class="grid grid-cols-3 gap-4">
+                        <input type="text" id="reg-roll" placeholder="Roll No." class="bg-white/10 border border-white/20 rounded-3xl px-6 py-5 text-white placeholder:text-white/50 focus:outline-none">
+                        <input type="text" id="reg-branch" placeholder="Branch" class="bg-white/10 border border-white/20 rounded-3xl px-6 py-5 text-white placeholder:text-white/50 focus:outline-none">
+                        <input type="text" id="reg-year" placeholder="Year" class="bg-white/10 border border-white/20 rounded-3xl px-6 py-5 text-white placeholder:text-white/50 focus:outline-none">
+                    </div>
+                    <button type="submit" class="w-full mt-6 bg-gradient-to-r from-cyan-400 to-violet-500 py-5 rounded-3xl font-semibold text-lg">Create Account</button>
+                </form>
+                <p class="text-center text-sm text-white/60 mt-6">Already have an account? <span onclick="switchTab(0)" class="text-cyan-400 cursor-pointer">Login here</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.getElementById('login-form').classList.toggle('hidden', tab === 1);
+            document.getElementById('register-form').classList.toggle('hidden', tab === 0);
+            
+            document.getElementById('tab-login').classList.toggle('tab-active', tab === 0);
+            document.getElementById('tab-register').classList.toggle('tab-active', tab === 1);
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const res = await fetch('http://localhost:5000/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                localStorage.setItem('campuscare_user', JSON.stringify(data.user));
+                alert('✅ Login successful! Welcome to CampusCare');
+                window.location.href = '/static/index.html';
+            } else {
+                alert('❌ ' + data.message);
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const roll_number = document.getElementById('reg-roll').value;
+            const branch = document.getElementById('reg-branch').value;
+            const year = document.getElementById('reg-year').value;
+
+            const res = await fetch('http://localhost:5000/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password, roll_number, branch, year })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                alert('🎉 ' + data.message);
+                switchTab(0); // Switch to login
+            } else {
+                alert('❌ ' + data.message);
+            }
+        }
+
+        // GSAP welcome animation
+        window.onload = () => {
+            gsap.from(".glass", { scale: 0.9, opacity: 0, duration: 1, ease: "power3.out" });
+        };
+    </script>
+</body>
+</html>
