@@ -1,3 +1,54 @@
+// static/animations.js
+function initGSAP() {
+    gsap.registerPlugin(ScrollTrigger);
+}
+
+function showIntroAnimation(callback) {
+    const intro = document.createElement('div');
+    intro.id = 'intro-screen';
+    intro.style.cssText = `
+        position: fixed; inset: 0; background: #0a0a0a; z-index: 99999; 
+        display: flex; align-items: center; justify-content: center; color: white;
+    `;
+    intro.innerHTML = `
+        <div class="text-center">
+            <div id="logo-spin" class="text-8xl mb-8">🏛️</div>
+            <h1 class="heading-font text-6xl tracking-[-4px] mb-4">CampusCare</h1>
+            <p class="text-xl text-cyan-400">Welcome, Priya • Your campus, simplified</p>
+        </div>
+    `;
+    document.body.appendChild(intro);
+
+    // GSAP Intro Animation
+    const tl = gsap.timeline({
+        onComplete: () => {
+            intro.remove();
+            if (callback) callback();
+        }
+    });
+    tl.from("#logo-spin", { scale: 0, rotation: -720, duration: 1.8, ease: "elastic.out(1,0.4)" })
+    .from("h1", { y: 80, opacity: 0, duration: 1 }, "-=1")
+    .from("p", { y: 40, opacity: 0, duration: 1 }, "-=0.8");
+
+    // Auto hide after 3 seconds
+    setTimeout(() => tl.progress(1), 2800);
+}
+
+function initMagneticHover() {
+    document.querySelectorAll('.magnetic-btn').forEach(btn => {
+        btn.addEventListener('mousemove', e => {
+            const rect = btn.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width * 20 - 10;
+            const y = (e.clientY - rect.top) / rect.height * 20 - 10;
+            btn.style.transform = `translate(${x}px, ${y}px)`;
+        });
+        btn.addEventListener('mouseleave', () => btn.style.transform = '');
+    });
+}
+
+window.initGSAP = initGSAP;
+window.showIntroAnimation = showIntroAnimation;
+window.initMagneticHover = initMagneticHover;
 // animations.js - All Lusion-style animations in one file
 function initGSAP() {
     gsap.registerPlugin(ScrollTrigger);
